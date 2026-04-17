@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{CUSTOMER_NAME}} Workshop — Microsoft Copilot Studio + Azure AI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css" id="theme">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+  <!-- Premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- Mermaid -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --brand-blue: #0078d4;
+      --brand-cyan: #00bcf2;
+      --brand-green: #7fba00;
+      --brand-amber: #ffb900;
+      --brand-red: #f25022;
+      --brand-dark: #0f0f1a;
+      --brand-darker: #080812;
+      --glass-bg: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+      --glass-bg-hover: rgba(255,255,255,0.07);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    /* ─── Base Typography ─────────────────────────────── */
+    .reveal {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      color: #ccc;
+    }
+
+    .reveal .slides section {
+      text-align: left;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      text-transform: none;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .reveal h1 { font-size: 2.4em; }
+    .reveal h2 { font-size: 1.7em; color: #fff; }
+    .reveal h3 { font-size: 1.1em; color: var(--brand-cyan); font-weight: 600; }
+
+    .reveal p, .reveal li {
+      font-weight: 400;
+      color: #b0b0b8;
+    }
+
+    .reveal strong { color: #e0e0e8; font-weight: 600; }
+    .reveal code { font-family: 'JetBrains Mono', 'Cascadia Code', monospace; font-size: 0.9em; }
+
+    /* ─── Section Dividers (glass + glow) ─────────────── */
+    .reveal .section-divider {
+      text-align: center;
+    }
+    .reveal .section-divider h2 {
+      font-size: 2.8em;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.2em;
+      text-shadow: 0 0 60px rgba(0,188,242,0.3);
+    }
+    .reveal .section-divider .subtitle {
+      font-size: 1.15em;
+      color: var(--brand-cyan);
+      font-weight: 300;
+      opacity: 0.9;
+    }
+    .reveal .section-divider .presenter {
+      margin-top: 2em;
+      font-size: 0.8em;
+      color: #666;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Title Slide ─────────────────────────────────── */
+    .reveal .title-slide {
+      text-align: center;
+    }
+    .reveal .title-slide h1 {
+      font-size: 3em;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--brand-cyan) 50%, var(--brand-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.1em;
+    }
+    .reveal .title-slide .event-info {
+      font-size: 0.95em;
+      color: #666;
+      margin-top: 1.5em;
+      letter-spacing: 0.05em;
+    }
+    .reveal .title-slide .tagline {
+      font-size: 1.1em;
+      color: #b0b0b8;
+      margin-top: 0.6em;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    /* ─── Glass Cards ─────────────────────────────────── */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 1.2em 1.5em;
+    }
+
+    /* ─── Architecture / Mermaid ──────────────────────── */
+    .arch-flow {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 1.2em 1.5em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75em;
+      line-height: 1.8;
+      text-align: center;
+      margin: 0.8em 0;
+    }
+
+    .mermaid-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 0.8em 0;
+    }
+    .mermaid-wrap .mermaid {
+      width: 100%;
+      max-width: 1100px;
+    }
+    .mermaid-wrap.mermaid-sm .mermaid { max-width: 800px; }
+    .mermaid-wrap.mermaid-lg .mermaid { max-width: 1200px; }
+
+    /* ─── Stat Cards (glassmorphism) ──────────────────── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1em;
+      margin: 1em 0;
+    }
+    .stat-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 1.2em 1.5em;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-blue));
+      opacity: 0.6;
+    }
+    .stat-card .number {
+      font-size: 2.4em;
+      font-weight: 800;
+      color: #fff;
+      display: block;
+      letter-spacing: -0.02em;
+    }
+    .stat-card .label {
+      font-size: 0.65em;
+      color: #888;
+      display: block;
+      margin-top: 0.4em;
+      line-height: 1.5;
+    }
+
+    /* ─── Tables ──────────────────────────────────────── */
+    .reveal table {
+      font-size: 0.7em;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 0.8em 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+    }
+    .reveal table th {
+      background: rgba(0,120,212,0.15);
+      color: var(--brand-cyan);
+      padding: 0.6em 1em;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.95em;
+      border-bottom: 1px solid rgba(0,188,242,0.15);
+    }
+    .reveal table td {
+      padding: 0.5em 1em;
+      border-bottom: 1px solid var(--glass-border);
+      color: #b0b0b8;
+    }
+    .reveal table tr:last-child td { border-bottom: none; }
+    .reveal table tr:hover td {
+      background: var(--glass-bg-hover);
+    }
+
+    /* ─── Lists ───────────────────────────────────────── */
+    .reveal ul, .reveal ol {
+      font-size: 0.85em;
+      line-height: 1.8;
+    }
+    .reveal li {
+      margin-bottom: 0.3em;
+    }
+    .reveal ul li::marker {
+      color: var(--brand-cyan);
+    }
+
+    /* ─── Highlighted text ────────────────────────────── */
+    .highlight { color: var(--brand-cyan); font-weight: 600; }
+    .highlight-green { color: var(--brand-green); font-weight: 600; }
+    .highlight-amber { color: var(--brand-amber); font-weight: 600; }
+    .highlight-red { color: var(--brand-red); font-weight: 600; }
+
+    /* ─── Pills (with glow) ───────────────────────────── */
+    .pill {
+      display: inline-block;
+      padding: 0.15em 0.75em;
+      border-radius: 99px;
+      font-size: 0.7em;
+      font-weight: 600;
+      vertical-align: middle;
+      margin-right: 0.3em;
+      letter-spacing: 0.02em;
+    }
+    .pill-blue { background: rgba(0,120,212,0.2); color: var(--brand-cyan); border: 1px solid rgba(0,120,212,0.4); }
+    .pill-green { background: rgba(127,186,0,0.15); color: var(--brand-green); border: 1px solid rgba(127,186,0,0.3); }
+    .pill-amber { background: rgba(255,185,0,0.15); color: var(--brand-amber); border: 1px solid rgba(255,185,0,0.3); }
+    .pill-red { background: rgba(242,80,34,0.15); color: var(--brand-red); border: 1px solid rgba(242,80,34,0.3); }
+
+    /* ─── Two-Column Layout ───────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2em;
+      align-items: start;
+    }
+
+    /* ─── Callout (glass) ─────────────────────────────── */
+    .callout {
+      border-left: 3px solid var(--brand-cyan);
+      padding: 1em 1.5em;
+      background: var(--glass-bg);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1em 0;
+      font-size: 0.85em;
+      color: #b0b0b8;
+    }
+    .callout-green {
+      border-left-color: var(--brand-green);
+    }
+
+    /* ─── Code Blocks ─────────────────────────────────── */
+    .reveal pre {
+      font-size: 0.62em;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+      border: 1px solid var(--glass-border);
+      background: rgba(0,0,0,0.4) !important;
+    }
+    .reveal pre code {
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.6;
+    }
+
+    /* ─── Checkpoint (glass + glow border) ────────────── */
+    .checkpoint {
+      background: var(--glass-bg);
+      border: 1px solid rgba(127,186,0,0.25);
+      border-radius: var(--radius);
+      padding: 1em 1.5em;
+      margin: 1em 0;
+      position: relative;
+    }
+    .checkpoint::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--brand-green), var(--brand-cyan));
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .checkpoint h3 {
+      margin-top: 0;
+      color: var(--brand-green);
+    }
+
+    /* ─── Timeline ────────────────────────────────────── */
+    .timeline-item {
+      display: flex;
+      gap: 1em;
+      margin-bottom: 0.5em;
+      font-size: 0.8em;
+      padding: 0.3em 0.6em;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .timeline-item:hover {
+      background: var(--glass-bg-hover);
+    }
+    .timeline-time {
+      min-width: 4em;
+      color: var(--brand-cyan);
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95em;
+    }
+
+    /* ─── Footer ──────────────────────────────────────── */
+    .slide-footer {
+      position: absolute;
+      bottom: 1em;
+      right: 1.5em;
+      font-size: 0.45em;
+      color: #444;
+    }
+
+    /* ─── Decision tree ───────────────────────────────── */
+    .decision-tree {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6em;
+      line-height: 2;
+      background: var(--glass-bg);
+      border-radius: var(--radius);
+      padding: 1em 1.5em;
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ─── Fragment animations ─────────────────────────── */
+    .reveal .slides section .fragment {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal .slides section .fragment.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal .slides section .fragment.fade-up {
+      transform: translateY(20px);
+    }
+    .reveal .slides section .fragment.fade-up.visible {
+      transform: translateY(0);
+    }
+
+    /* ─── Animated gradient accent line ───────────────── */
+    .accent-line {
+      height: 4px;
+      background: linear-gradient(90deg, var(--brand-blue), var(--brand-cyan), var(--brand-green), var(--brand-amber));
+      background-size: 300% 100%;
+      border-radius: 2px;
+      margin: 0.8em 0 1.2em;
+      animation: gradient-shift 4s ease infinite;
+    }
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* ─── Icon styling ────────────────────────────────── */
+    .icon-inline {
+      display: inline-block;
+      vertical-align: -0.15em;
+      margin-right: 0.3em;
+      stroke: currentColor;
+      width: 1.1em;
+      height: 1.1em;
+    }
+
+    /* ─── Background mesh for section dividers ─────────── */
+    .section-divider::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(0,120,212,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(0,188,242,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ -->
+<!-- TITLE SLIDE                                                   -->
+<!-- ============================================================ -->
+<section class="title-slide" data-background-gradient="radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 100%)">
+  <h1>{{CUSTOMER_NAME}} Workshop</h1>
+  <p style="font-size:1.3em; color:#ccc; margin-top:-0.3em; font-weight:300;">Microsoft Copilot Studio + Azure AI</p>
+  <div class="accent-line" style="max-width:400px; margin:1em auto;"></div>
+  <p class="tagline">Build a production-ready, Entra ID–secured AI agent — live in Azure by end of day.</p>
+  <p class="event-info">
+    April 15, 2026 &nbsp;·&nbsp; {{HQ_CITY}}, {{HQ_STATE}} &nbsp;·&nbsp; 8-Hour Hands-On Workshop
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- AGENDA OVERVIEW                                               -->
+<!-- ============================================================ -->
+<section>
+  <h2>Today's Agenda</h2>
+  <div class="timeline-item"><span class="timeline-time">9:00</span> <span class="pill pill-green">Kevin / Wesley / {{CUSTOMER_NAME}} Leader</span> Session 0 — Welcome &amp; Intro (15 min)</div>
+  <div class="timeline-item"><span class="timeline-time">9:15</span> <span class="pill pill-amber">John</span> Session 1 — Copilot Studio (What Is Copilot Studio, 15 min)</div>
+  <div class="timeline-item"><span class="timeline-time">9:30</span> <span class="pill pill-amber">John</span> Build Your First Agent (25 min, lab)</div>
+  <div class="timeline-item"><span class="timeline-time">9:55</span> ☕ BREAK (10 min)</div>
+  <div class="timeline-item"><span class="timeline-time">10:05</span> <span class="pill pill-amber">John</span> Knowledge, Tools &amp; Agents (25 min, slides + lab)</div>
+  <div class="timeline-item"><span class="timeline-time">10:30</span> <span class="pill pill-amber">John</span> Connecting to Foundry (20 min, slides + demo)</div>
+  <div class="timeline-item"><span class="timeline-time">10:50</span> <span class="pill pill-amber">John</span> Session 1 Wrap‑Up + Q&amp;A (10 min)</div>
+  <div class="timeline-item"><span class="timeline-time">11:30</span> 🍽️ Lunch — Frontier AI Discussion (Kevin + {{CUSTOMER_NAME}} Leadership)</div>
+  <div class="timeline-item"><span class="timeline-time">12:30</span> <span class="pill pill-blue">Aaron / JT</span> Session 2 — AI Foundry (Overview &amp; Architecture, 15 min)</div>
+  <div class="timeline-item"><span class="timeline-time">12:45</span> <span class="pill pill-blue">Aaron / JT</span> Lab 01: Prompts &amp; Completions (20 min)</div>
+  <div class="timeline-item"><span class="timeline-time">1:05</span> <span class="pill pill-blue">Aaron / JT</span> Lab 02: Responses API (20 min)</div>
+  <div class="timeline-item"><span class="timeline-time">1:25</span> ☕ BREAK (10 min)</div>
+  <div class="timeline-item"><span class="timeline-time">1:35</span> <span class="pill pill-blue">Aaron / JT</span> Lab 03: Agents (20 min)</div>
+  <div class="timeline-item"><span class="timeline-time">1:55</span> <span class="pill pill-blue">Aaron / JT</span> Lab 04: Multi‑Agent (20 min)</div>
+  <div class="timeline-item"><span class="timeline-time">2:15</span> <span class="pill pill-blue">Aaron / JT</span> Session 2 Wrap‑Up (15 min)</div>
+  <div class="timeline-item"><span class="timeline-time">2:30</span> <span class="pill pill-red">All</span> Session 3 — {{CUSTOMER_NAME}} Use Case Brainstorm (30 min)</div>
+  <div class="timeline-item"><span class="timeline-time">3:00</span> <span class="pill pill-red">All</span> Team Breakout: Design an Agent (40 min)</div>
+  <div class="timeline-item"><span class="timeline-time">3:40</span> <span class="pill pill-red">All</span> Readout + Next Steps (20 min) — End 4:00 PM</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- WHAT YOU'LL BUILD                                             -->
+<!-- ============================================================ -->
+<section>
+  <h2>What You'll Build Today</h2>
+  <p>The <span class="highlight">{{CUSTOMER_NAME}} Document Processor</span> — an AI agent that:</p>
+  <ul>
+    <li>Answers questions about {{CUSTOMER_NAME}} regulatory docs &amp; {{PRIMARY_REGULATION}} compliance</li>
+    <li>Processes uploaded compliance reports via Azure AI Foundry RAG</li>
+    <li>Routes securely through Azure APIM with full user identity (OBO)</li>
+    <li>Runs on Azure Container Apps — production-grade, auto-scaling, shareable URL</li>
+  </ul>
+  <div class="mermaid-wrap" style="margin-top:1.2em;">
+    <pre class="mermaid">
+flowchart LR
+  A["👤 You"] --> B["Copilot&lt;br/&gt;Studio"]
+  B --> C["Azure&lt;br/&gt;APIM"]
+  C --> D["Container Apps&lt;br/&gt;(MCP Server)"]
+  D --> E["Azure AI&lt;br/&gt;Foundry"]
+  E --> F["{{CUSTOMER_NAME}} Knowledge&lt;br/&gt;Base"]
+
+  style A fill:#0078d4,stroke:#0078d4,color:#fff
+  style B fill:#0078d4,stroke:#005a9e,color:#fff
+  style C fill:#7fba00,stroke:#5d8a00,color:#1a1a2e
+  style D fill:#00bcf2,stroke:#0090bf,color:#1a1a2e
+  style E fill:#ffb900,stroke:#cc9400,color:#1a1a2e
+  style F fill:#f25022,stroke:#c23f1b,color:#fff
+    </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- EXEC KICKOFF — SECTION DIVIDER                                -->
+<!-- ============================================================ -->
+<section class="section-divider" data-background-gradient="linear-gradient(135deg, #0a2a5e 0%, #0a0a1a 100%)">
+  <h2>Executive Kickoff</h2>
+  <p class="subtitle">AI isn't coming. It's here.<br>The question is: who leads?</p>
+  <p class="presenter">Presenter: JT</p>
+</section>
+
+<!-- EXEC: AI TODAY -->
+<section>
+  <h2>AI Today — Why It Matters for {{CUSTOMER_NAME}}</h2>
+  <div class="two-col">
+    <div>
+      <p>{{CUSTOMER_NAME}}'s scale <span class="highlight">demands</span> AI:</p>
+      <ul>
+        <li><span class="highlight">{{SERVICE_AREA}} operations</span></li>
+        <li><span class="highlight">{{FACILITY_COUNT}} key facilities</span></li>
+        <li><span class="highlight">29,000 miles</span> of transmission lines</li>
+        <li><span class="highlight">10 million</span> people served</li>
+        <li>{{PRIMARY_REGULATION}} compliance burden growing yearly</li>
+        <li>Institutional knowledge retiring with experienced engineers</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout" style="margin-bottom:1em;">
+        <strong>The problem:</strong> Compliance analysts spend <span class="highlight-amber">30–40%</span> of their time locating documents. Audit prep takes <span class="highlight-amber">weeks</span> — most of it is retrieval.
+      </div>
+      <div class="callout-green callout">
+        <strong>The opportunity:</strong> AI-assisted document search cuts review time by <span class="highlight-green">60%+</span>. {{CUSTOMER_NAME}}'s corpus is large — the upside is proportional.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXEC: THE ASK -->
+<section>
+  <h2>What We're Asking</h2>
+  <h3 style="color:var(--brand-amber);">Three things. That's all.</h3>
+  <ol style="font-size:0.95em; line-height:2;">
+    <li><strong>Stay engaged today</strong> — your presence signals this matters</li>
+    <li><strong>Identify 2 pilot champions</strong> — one from compliance, one from grid ops</li>
+    <li><strong>Decision in 30 days</strong> — greenlight a 90-day pilot</li>
+  </ol>
+  <div class="callout-green callout" style="margin-top:1.5em; text-align:center; font-size:0.95em;">
+    <em>"{{CUSTOMER_NAME}}'s mission is power — literally. This is how we make sure people spend their time on hard problems, not hunting through PDFs."</em>
+  </div>
+</section>
+
+<!-- HOW TO PARTICIPATE -->
+<section>
+  <h2>How to Participate Today</h2>
+  <div class="two-col">
+    <div>
+      <h3>🎯 What You'll Get</h3>
+      <ul>
+        <li>A <span class="highlight">working AI agent</span> built live in your hands</li>
+        <li>Hands-on experience with <strong>Copilot Studio</strong> and <strong>Azure AI Foundry</strong></li>
+        <li>A production-ready architecture you can take back to your team</li>
+        <li>Q&amp;A time with Microsoft engineers after each session</li>
+      </ul>
+    </div>
+    <div>
+      <h3>✅ Ground Rules</h3>
+      <ul>
+        <li><strong>Bring your laptop</strong> — every lab is hands-on</li>
+        <li>Ask questions anytime — no dumb questions here</li>
+        <li>If you get stuck, raise your hand — we have coaches</li>
+        <li>Breaks are on the agenda — we'll keep pace</li>
+      </ul>
+      <div class="callout" style="margin-top:1em; font-size:0.8em;">
+        📋 <strong>Lab guide:</strong> All steps are in the workshop docs — follow along or go at your own pace.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SESSION 1 — AZURE AI FOUNDRY                                  -->
+<!-- ============================================================ -->
+<section class="section-divider" data-background-gradient="linear-gradient(135deg, #0a3d0a 0%, #0a0a1a 100%)">
+  <h2>Session 1</h2>
+  <p class="subtitle">Azure AI Foundry</p>
+  <p class="presenter">Presenter: Kevin</p>
+</section>
+
+<section>
+  <h2>What Is Azure AI Foundry?</h2>
+  <div class="two-col">
+    <div>
+      <p>Microsoft's <span class="highlight">unified AI platform</span> for building enterprise AI applications.</p>
+      <ul>
+        <li>Hub → Project → Deployments architecture</li>
+        <li>Managed model hosting (GPT-4o, embeddings)</li>
+        <li>Built-in vector search &amp; RAG pipeline</li>
+        <li>Agent Service for conversational AI</li>
+      </ul>
+    </div>
+    <div>
+      <h3>When to use what?</h3>
+      <table>
+        <tr><td><strong>AI Foundry</strong></td><td>Full AI apps with agents &amp; RAG</td></tr>
+        <tr><td><strong>Azure OpenAI</strong></td><td>Direct model API calls</td></tr>
+        <tr><td><strong>AI Search</strong></td><td>Standalone search/index</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>RAG Architecture</h2>
+  <h3>How the knowledge base works</h3>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart LR
+  A["📄 {{CUSTOMER_NAME}}&lt;br/&gt;Documents"] --> B["Chunk"]
+  B --> C["Embed"]
+  C --> D["Index"]
+  D --> E["Retrieve"]
+  E --> F["Augment"]
+  F --> G["Generate"]
+
+  style A fill:#333,stroke:#666,color:#fff
+  style B fill:#ffb900,stroke:#cc9400,color:#1a1a2e
+  style C fill:#00bcf2,stroke:#0090bf,color:#1a1a2e
+  style D fill:#0078d4,stroke:#005a9e,color:#fff
+  style E fill:#7fba00,stroke:#5d8a00,color:#1a1a2e
+  style F fill:#ffb900,stroke:#cc9400,color:#1a1a2e
+  style G fill:#00bcf2,stroke:#0090bf,color:#1a1a2e
+    </pre>
+  </div>
+  <div class="two-col" style="margin-top:1em;">
+    <div>
+      <h3>{{CUSTOMER_NAME}} Document Corpus</h3>
+      <ul>
+        <li>{{PRIMARY_REGULATION}}-007 — Patch Management</li>
+        <li>{{PRIMARY_REGULATION}}-010 — Configuration Mgmt</li>
+        <li>Grid Reliability Annual Report</li>
+        <li>Nuclear Safety Procedures</li>
+        <li>Regulatory Variance Process</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Why RAG, not fine-tuning?</h3>
+      <ul>
+        <li>Documents change — no retraining needed</li>
+        <li>Citations trace back to source</li>
+        <li>Data stays in your tenant</li>
+        <li>Lower cost, faster iteration</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- LAB 1 OVERVIEW -->
+<section>
+  <h2><span class="pill pill-green">Lab 1</span> Azure AI Foundry Setup</h2>
+  <h3>90 minutes — Hands-on</h3>
+  <div class="two-col">
+    <div>
+      <table>
+        <thead><tr><th>Time</th><th>Task</th></tr></thead>
+        <tbody>
+          <tr><td>0–20 min</td><td>Create Foundry project, confirm model deployments</td></tr>
+          <tr><td>20–45 min</td><td>Upload {{CUSTOMER_NAME}} documents, create vector index</td></tr>
+          <tr><td>45–75 min</td><td>Test in playground + run Python labs</td></tr>
+          <tr><td>75–90 min</td><td>Copy endpoint URLs &amp; keys for Lab 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Aaron's Foundry Labs <span class="pill pill-green">Hands-on</span></h3>
+      <ul style="font-size:0.7em;">
+        <li><strong>Lab 01:</strong> Prompts &amp; Completions ({{CUSTOMER_NAME}} personas)</li>
+        <li><strong>Lab 02:</strong> Responses API (structured output, web search)</li>
+        <li><strong>Lab 03:</strong> Agents (Code Interpreter, function calling)</li>
+        <li><strong>Lab 04:</strong> Multi-Agent (sequential, parallel, critic)</li>
+        <li><strong>Lab 05:</strong> RAG with Azure AI Search</li>
+        <li><strong>Lab 06:</strong> Foundry IQ (agentic retrieval)</li>
+      </ul>
+      <p style="font-size:0.65em; color:#888;">Labs 04–06 are stretch goals / post-workshop</p>
+    </div>
+  </div>
+  <div class="checkpoint" style="margin-top:0.8em;">
+    <h3>✅ Lab 1 Checkpoint</h3>
+    <ul style="font-size:0.75em;">
+      <li>Foundry project created &amp; accessible</li>
+      <li>{{CUSTOMER_NAME}} docs uploaded and processed</li>
+      <li>Agent queries return document-cited answers</li>
+      <li>Endpoint URLs &amp; keys saved to <code>.env</code></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Lab 1 — Key Concepts</h2>
+  <div class="two-col">
+    <div>
+      <h3>⚠️ SDK Deprecation Notice</h3>
+      <p style="font-size:0.8em;">The classic Agents API (v1.x — threads/messages/runs) is <span class="highlight-red">deprecated</span>.</p>
+      <p style="font-size:0.8em;">This workshop uses the <span class="highlight-green">Responses API</span> pattern:</p>
+      <pre><code class="language-python">openai.responses.create(
+  model="gpt-4o",
+  instructions="You are a {{CUSTOMER_NAME}}...",
+  input="Your question"
+)</code></pre>
+    </div>
+    <div>
+      <h3>New Foundry Portal</h3>
+      <p style="font-size:0.8em;">Microsoft rebranded to <span class="highlight">Microsoft Foundry</span> in early 2026.</p>
+      <ul style="font-size:0.75em;">
+        <li>Portal still at <code>ai.azure.com</code></li>
+        <li>Click <strong>"New Foundry"</strong> toggle</li>
+        <li>Hub-based projects = "classic"</li>
+        <li>Use Foundry resource directly</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EXEC TAKEAWAY: Lab 1 -->
+<section>
+  <h2>Executive Takeaway — Lab 1</h2>
+  <div class="callout" style="font-size:1.1em; text-align:center;">
+    {{CUSTOMER_NAME}}'s compliance documents are now <span class="highlight">searchable by AI in plain English</span>.<br><br>
+    An engineer asking <em>"what are our patch requirements?"</em> gets an <span class="highlight-green">instant, cited answer</span> instead of searching through 200-page PDFs.<br><br>
+    This is the foundation everything else builds on.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SESSION 2 — COPILOT STUDIO                                    -->
+<!-- ============================================================ -->
+<section class="section-divider" data-background-gradient="linear-gradient(135deg, #3d2a0a 0%, #0a0a1a 100%)">
+  <h2>Session 2</h2>
+  <p class="subtitle">Microsoft Copilot Studio</p>
+  <p class="presenter">Presenter: Aaron</p>
+</section>
+
+<section>
+  <h2>Copilot Studio — Agent Anatomy</h2>
+  <div class="two-col">
+    <div>
+      <h3>Core Components</h3>
+      <ul>
+        <li><span class="highlight">Topics</span> — conversation flows</li>
+        <li><span class="highlight">Actions</span> — HTTP calls, connectors</li>
+        <li><span class="highlight">Knowledge</span> — data sources</li>
+        <li><span class="highlight">Triggers</span> — phrase matching</li>
+        <li><span class="highlight">Tools</span> — MCP, plugins</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Why NOT native SharePoint knowledge?</h3>
+      <ul>
+        <li>Need richer RAG control</li>
+        <li>Structured output requirements</li>
+        <li>Auth model (OBO) for compliance</li>
+        <li>Custom connector to Foundry</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Authentication Models</h2>
+  <h3>Maker Credentials vs. OBO (On-Behalf-Of)</h3>
+  <table>
+    <thead><tr><th></th><th>Maker Credentials</th><th>User Credentials (OBO)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Who authenticates</strong></td><td>The agent (service principal)</td><td>The end user</td></tr>
+      <tr><td><strong>Best for</strong></td><td>Internal tools, read-only</td><td>Sensitive data, audit trails</td></tr>
+      <tr><td><strong>Setup complexity</strong></td><td>Low</td><td>Medium–High</td></tr>
+      <tr><td><strong>Government use</strong></td><td>Demos only</td><td><span class="highlight-green">Required for production</span></td></tr>
+      <tr><td><strong>{{CUSTOMER_NAME}} use case</strong></td><td>Workshop demos</td><td>Production {{PRIMARY_REGULATION}} queries</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:0.8em; font-size:0.8em;">
+    <strong>GCC Note:</strong> Dataverse connector is currently broken in GCC tenants. Use HTTP Request nodes directly — it's actually the more portable pattern.
+  </div>
+</section>
+
+<!-- LAB 2 OVERVIEW -->
+<section>
+  <h2><span class="pill pill-amber">Lab 2</span> Build the Document Processor Agent</h2>
+  <h3>90 minutes — Hands-on</h3>
+  <table>
+    <thead><tr><th>Time</th><th>Task</th></tr></thead>
+    <tbody>
+      <tr><td>0–15 min</td><td>Create agent, configure system prompt</td></tr>
+      <tr><td>15–35 min</td><td>Build intake topic + file upload flow</td></tr>
+      <tr><td>35–60 min</td><td>Create custom connector to Foundry endpoint</td></tr>
+      <tr><td>60–80 min</td><td>Wire connector into agent action</td></tr>
+      <tr><td>80–90 min</td><td>End-to-end test + debug</td></tr>
+    </tbody>
+  </table>
+  <div class="checkpoint" style="margin-top:1em;">
+    <h3>✅ Lab 2 Checkpoint</h3>
+    <ul style="font-size:0.75em;">
+      <li>Agent created with {{CUSTOMER_NAME}} system prompt</li>
+      <li>Document Search topic calls Foundry Agent</li>
+      <li>File upload works — sample doc produces summary</li>
+      <li>3+ conversations tested in Test panel</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EXEC TAKEAWAY: Lab 2 -->
+<section>
+  <h2>Executive Takeaway — Lab 2</h2>
+  <div class="callout" style="font-size:1.1em; text-align:center;">
+    What was just built: a <span class="highlight">virtual compliance expert</span> that any {{CUSTOMER_NAME}} engineer can talk to in plain English.<br><br>
+    It reads the same documents your team uses, answers instantly, and cites exactly where the answer came from.<br><br>
+    This is what replaces <span class="highlight-amber">45-minute searches through SharePoint</span>.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SESSION 3 — APIM + MCP                                        -->
+<!-- ============================================================ -->
+<section class="section-divider" data-background-gradient="linear-gradient(135deg, #0a0a3d 0%, #0a0a1a 100%)">
+  <h2>Session 3</h2>
+  <p class="subtitle">APIM + MCP + Secure Auth</p>
+  <p class="presenter">Presenter: JT</p>
+</section>
+
+<section>
+  <h2>Why APIM?</h2>
+  <h3>The enterprise security layer</h3>
+  <div class="two-col">
+    <div>
+      <ul>
+        <li><span class="highlight">Auth validation</span> — JWT token verification</li>
+        <li><span class="highlight">Rate limiting</span> — protect backend resources</li>
+        <li><span class="highlight">Backend abstraction</span> — swap implementations</li>
+        <li><span class="highlight">Logging &amp; analytics</span> — full audit trail</li>
+        <li><span class="highlight">CORS</span> — controlled cross-origin access</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout">
+        APIM sits between Copilot Studio and your backend — every request is authenticated, logged, and rate-limited. No direct backend exposure.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>MCP — Model Context Protocol</h2>
+  <h3>Structured tools for agent interoperability</h3>
+  <div class="two-col">
+    <div>
+      <p>MCP lets your agent call <span class="highlight">structured tools</span> instead of free-form HTTP.</p>
+      <h3>Workshop MCP Tools</h3>
+      <ul>
+        <li><code>help</code> — list all tools &amp; usage</li>
+        <li><code>get_my_profile</code> — OBO demo (Graph API)</li>
+        <li><code>analyze_policy</code> — compliance questions</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout" style="border-left-color:var(--brand-red);">
+        🚨 <strong>Transport Warning:</strong><br>
+        Copilot Studio dropped SSE transport support. MCP servers <strong>must</strong> use <span class="highlight-red">Streamable HTTP</span> transport.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>OBO Token Flow</h2>
+  <h3>User identity end-to-end</h3>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+sequenceDiagram
+  participant U as 👤 User
+  participant CS as Copilot Studio
+  participant APIM as Azure APIM
+  participant BE as Backend API
+
+  U->>CS: Ask question
+  CS->>APIM: Forward request + user token
+  Note over APIM: validate-azure-ad-token&lt;br/&gt;JWT audience &amp; issuer check
+  APIM->>APIM: OBO token exchange
+  APIM->>BE: Request + OBO token + user context
+  BE-->>APIM: Response
+  APIM-->>CS: Response
+  CS-->>U: Answer with citations
+    </pre>
+  </div>
+  <div class="two-col" style="margin-top:1em;">
+    <div>
+      <h3>Why OBO matters for {{CUSTOMER_NAME}}</h3>
+      <ul>
+        <li><span class="highlight-amber">Audit trail</span> — {{PRIMARY_REGULATION}} requires logging who accessed compliance data</li>
+        <li><span class="highlight-amber">Role-based access</span> — nuclear vs. grid clearance levels</li>
+        <li><span class="highlight-amber">User context</span> — personalized to user's division</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Production auth config</h3>
+      <ul style="font-size:0.8em;">
+        <li>Entra ID V2 + federated credentials (secret-less)</li>
+        <li><code>validate-azure-ad-token</code> APIM policy</li>
+        <li>Require users to sign in</li>
+        <li>Token refresh for long sessions</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>When to Use What</h2>
+  <div class="mermaid-wrap mermaid-lg">
+    <pre class="mermaid">
+flowchart TD
+  Q1{"User needs info from&lt;br/&gt;a knowledge base?"} -->|YES| A1["✅ Knowledge Source&lt;br/&gt;(AI Search + Foundry)"]
+  Q1 -->|NO| Q2{"Trigger an action&lt;br/&gt;or workflow?"}
+  Q2 -->|YES| Q3{"Well-defined tool&lt;br/&gt;with a schema?"}
+  Q2 -->|NO| Q4{"Multiple specialized&lt;br/&gt;agents needed?"}
+  Q3 -->|YES| A2["✅ Use MCP&lt;br/&gt;(model picks the right tool)"]
+  Q3 -->|NO| A3["✅ Agent Flow / HTTP Action&lt;br/&gt;(more control)"]
+  Q4 -->|YES| A4["✅ Sub-agent model&lt;br/&gt;(orchestrator + specialists)"]
+  Q4 -->|NO| A5["✅ One agent with topics"]
+
+  style Q1 fill:#0078d4,stroke:#005a9e,color:#fff
+  style Q2 fill:#0078d4,stroke:#005a9e,color:#fff
+  style Q3 fill:#0078d4,stroke:#005a9e,color:#fff
+  style Q4 fill:#0078d4,stroke:#005a9e,color:#fff
+  style A1 fill:#7fba00,stroke:#5d8a00,color:#1a1a2e
+  style A2 fill:#00bcf2,stroke:#0090bf,color:#1a1a2e
+  style A3 fill:#ffb900,stroke:#cc9400,color:#1a1a2e
+  style A4 fill:#0078d4,stroke:#005a9e,color:#fff
+  style A5 fill:#333,stroke:#666,color:#fff
+    </pre>
+  </div>
+</section>
+
+<!-- LAB 3 OVERVIEW -->
+<section>
+  <h2><span class="pill pill-blue">Lab 3</span> APIM + MCP + Production Deploy</h2>
+  <h3>90 minutes — Hands-on</h3>
+  <table>
+    <thead><tr><th>Time</th><th>Task</th></tr></thead>
+    <tbody>
+      <tr><td>0–20 min</td><td>Deploy Docker MCP server, confirm it's running</td></tr>
+      <tr><td>20–40 min</td><td>Configure APIM: create API, JWT validation policy</td></tr>
+      <tr><td>40–65 min</td><td>Update Copilot Studio → APIM endpoint + OAuth</td></tr>
+      <tr><td>65–80 min</td><td>Test OBO flow end-to-end</td></tr>
+      <tr><td>80–90 min</td><td>Production deploy to Azure Container Apps</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Production Architecture</h2>
+  <h3>What you deploy in Lab 3</h3>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart TD
+  A["👤 User"] --> B["Copilot Studio Agent"]
+  B -->|"Entra ID SSO&lt;br/&gt;user identity forwarded"| C["Azure APIM"]
+  C --- P1["validate-azure-ad-token policy"]
+  C --- P2["CORS policy"]
+  C --- P3["Rate limiting"]
+  C --> D["Azure Container Apps&lt;br/&gt;({{CUSTOMER_NAME}} MCP Server)"]
+  D -->|"always-on · auto-scaling · HTTPS"| E["{{CUSTOMER_NAME}} Knowledge Base&lt;br/&gt;(Azure AI Search + AI Foundry)"]
+
+  style A fill:#0078d4,stroke:#005a9e,color:#fff
+  style B fill:#00bcf2,stroke:#0090bf,color:#1a1a2e
+  style C fill:#7fba00,stroke:#5d8a00,color:#1a1a2e
+  style P1 fill:#2d4a00,stroke:#7fba00,color:#ccc
+  style P2 fill:#2d4a00,stroke:#7fba00,color:#ccc
+  style P3 fill:#2d4a00,stroke:#7fba00,color:#ccc
+  style D fill:#ffb900,stroke:#cc9400,color:#1a1a2e
+  style E fill:#0078d4,stroke:#005a9e,color:#fff
+    </pre>
+  </div>
+</section>
+
+<section>
+  <h2>Deploy to Production</h2>
+  <h3>One command. ~15 minutes.</h3>
+  <pre><code class="language-bash">cd ~/{{CUSTOMER_NAME_HYPHEN}}-Demo
+npx just workshop:ship</code></pre>
+  <p style="font-size:0.85em;">This automatically:</p>
+  <ol style="font-size:0.8em;">
+    <li>Creates Entra ID app registration with correct API permissions</li>
+    <li>Builds &amp; pushes MCP server to Azure Container Registry</li>
+    <li>Deploys MCP server as a Container App (HTTPS endpoint)</li>
+    <li>Provisions APIM with JWT validation policy</li>
+    <li>Outputs all values needed for Copilot Studio</li>
+  </ol>
+  <div class="checkpoint" style="margin-top:0.8em;">
+    <h3>✅ Lab 3 Checkpoint</h3>
+    <ul style="font-size:0.75em;">
+      <li>Production MCP endpoint responds to authenticated requests</li>
+      <li>Copilot Studio agent points to production endpoint</li>
+      <li>End-to-end demo conversation works against live Azure backend</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EXEC TAKEAWAY: Lab 3 -->
+<section>
+  <h2>Executive Takeaway — Lab 3</h2>
+  <div class="callout" style="font-size:1em; text-align:center;">
+    This is the pattern every government AI deployment should follow:<br><br>
+    The user talks to Copilot in plain English → Copilot routes to the right system through a <span class="highlight">secure API gateway</span> → every request is logged with the <span class="highlight-green">user's identity</span>.<br><br>
+    {{CUSTOMER_NAME}}'s compliance team gets AI capability without compromising the audit controls <span class="highlight-amber">{{PRIMARY_REGULATION}} requires</span>.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- DEMO SHOWCASE                                                 -->
+<!-- ============================================================ -->
+<section class="section-divider" data-background-gradient="linear-gradient(135deg, #2a0a3d 0%, #0a0a1a 100%)">
+  <h2>Demo Showcase</h2>
+  <p class="subtitle">What You Built Today</p>
+  <p class="presenter">All Presenters</p>
+</section>
+
+<section>
+  <h2>End-to-End Demo Script</h2>
+  <ol style="font-size:0.85em; line-height:2;">
+    <li>
+      <strong>"What are {{CUSTOMER_NAME}}'s patch management requirements under {{PRIMARY_REGULATION}}-007?"</strong><br>
+      <span style="color:#888; font-size:0.85em;">→ MCP tool call → structured answer with citations</span>
+    </li>
+    <li>
+      <strong>Upload <code>{{ABBREV}}-compliance-report-q1.pdf</code></strong> → "Review this for compliance gaps"<br>
+      <span style="color:#888; font-size:0.85em;">→ File processed → Azure AI Foundry → gap analysis</span>
+    </li>
+    <li>
+      <strong>"Search for documents about {{FACILITY_1_SHORT}} nuclear plant procedures"</strong><br>
+      <span style="color:#888; font-size:0.85em;">→ APIM backend → document list with metadata</span>
+    </li>
+    <li>
+      <strong>"Summarize the top 3 risks"</strong><br>
+      <span style="color:#888; font-size:0.85em;">→ Conversation context → prioritized risk summary</span>
+    </li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<!-- CLOSING                                                       -->
+<!-- ============================================================ -->
+<section class="section-divider" data-background-gradient="linear-gradient(135deg, #0a2a5e 0%, #0a0a1a 100%)">
+  <h2>Closing</h2>
+  <p class="subtitle">Next Steps &amp; {{CUSTOMER_NAME}} Roadmap</p>
+  <p class="presenter">Presenter: JT</p>
+</section>
+
+<section>
+  <h2>What {{CUSTOMER_NAME}} Owns Right Now</h2>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="number">✅</span>
+      <span class="label">Production-ready AI Agent<br>Entra ID–secured, auto-scaling</span>
+    </div>
+    <div class="stat-card">
+      <span class="number">✅</span>
+      <span class="label">Knowledge Base<br>{{CUSTOMER_NAME}} docs indexed &amp; searchable</span>
+    </div>
+    <div class="stat-card">
+      <span class="number">✅</span>
+      <span class="label">Secure API Gateway<br>APIM + JWT + OBO</span>
+    </div>
+    <div class="stat-card">
+      <span class="number">✅</span>
+      <span class="label">MCP Server<br>Structured tools for compliance</span>
+    </div>
+  </div>
+  <div class="callout-green callout" style="margin-top:1em; text-align:center;">
+    A production-ready, Entra ID–secured, auto-scaling AI agent connected to {{CUSTOMER_NAME}}'s own knowledge base — deployed in Azure, accessible from Teams, and <span class="highlight-green">ready for real users</span>.
+  </div>
+</section>
+
+<section>
+  <h2>Next Steps</h2>
+  <div class="two-col">
+    <div>
+      <h3>Immediate (This Week)</h3>
+      <ul>
+        <li>Identify 2 pilot champions</li>
+        <li>Define first production use case</li>
+        <li>Begin GCC migration planning</li>
+      </ul>
+      <h3>30-Day Horizon</h3>
+      <ul>
+        <li>Greenlight 90-day pilot</li>
+        <li>Expand document corpus</li>
+        <li>10–15 power users onboarded</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Resources</h3>
+      <ul style="font-size:0.8em;">
+        <li>Workshop repo: <code>github.com/johnturek/{{CUSTOMER_NAME_HYPHEN}}-Demo</code></li>
+        <li>Azure AI Foundry docs</li>
+        <li>Copilot Studio docs</li>
+        <li>APIM + Entra ID docs</li>
+      </ul>
+      <h3>Follow-Up Options</h3>
+      <ul style="font-size:0.8em;">
+        <li>Deeper architecture review</li>
+        <li>Production pilot engagement</li>
+        <li>CoE (Center of Excellence) setup</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="title-slide" data-background-gradient="radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 100%)">
+  <h1 style="font-size:2.2em;">Thank You</h1>
+  <div class="accent-line" style="max-width:300px; margin:0.8em auto;"></div>
+  <p style="font-size:1.1em; color:#b0b0b8; font-weight:300;">Questions? Contact JT or open an issue in the repo.</p>
+  <p style="margin-top:2.5em; color:#555; font-size:0.8em; font-family:'JetBrains Mono',monospace;">
+    github.com/johnturek/{{CUSTOMER_NAME_HYPHEN}}-Demo
+  </p>
+</section>
+
+</div><!-- .slides -->
+</div><!-- .reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'dark',
+    themeVariables: {
+      darkMode: true,
+      background: 'transparent',
+      primaryColor: '#0078d4',
+      primaryTextColor: '#fff',
+      primaryBorderColor: '#005a9e',
+      lineColor: '#444',
+      secondaryColor: '#00bcf2',
+      tertiaryColor: '#0f0f1a',
+      fontFamily: "'Inter', system-ui, sans-serif",
+      fontSize: '14px',
+      noteBkgColor: '#0f0f1a',
+      noteTextColor: '#b0b0b8',
+      noteBorderColor: '#00bcf2',
+      actorBkg: '#0078d4',
+      actorTextColor: '#fff',
+      actorBorder: '#005a9e',
+      actorLineColor: '#444',
+      signalColor: '#b0b0b8',
+      signalTextColor: '#b0b0b8',
+      sequenceNumberColor: '#fff'
+    },
+    flowchart: { curve: 'basis', padding: 16 },
+    sequence: { actorMargin: 50, messageMargin: 35 }
+  });
+
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    width: 1280,
+    height: 720,
+    margin: 0.08,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'fade',
+    center: false,
+    plugins: [RevealHighlight, RevealNotes]
+  }).then(() => {
+    mermaid.run({ querySelector: '.mermaid' });
+    lucide.createIcons();
+  });
+</script>
+</body>
+</html>
